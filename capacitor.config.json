@@ -1,1 +1,8 @@
-
+{
+  "appId": "com.thitiphong.lostandfound",
+  "appName": "Lost & Found Hub",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
