@@ -1,9 +1,13 @@
-name: Build Android APK (Capacitor)
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
+
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   build:
@@ -17,21 +21,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
-      - name: Setup Java (JDK 17)
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install npm packages
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
-      - name: Add and sync Capacitor Android
+      - name: Prepare Capacitor Android project
         run: |
           if [ ! -d "android" ]; then
-            npx cap add android
+            npx cap add android --pack-name="com.thitiphong.lostandfound" --app-name="Lost & Found Hub"
           fi
           npx cap sync android
 
@@ -39,10 +42,11 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: lost-and-found-debug-apk
+          name: lost-and-found-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
